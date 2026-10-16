@@ -2502,7 +2502,7 @@ async function handleSite(request, env, url) {
   }
 
   // DDA brief attestation surface — pulse + sig + sha256 only, NEVER
-  // brief bytes.  The moat is "the owner holds the briefs; the world can
+  // brief bytes.  The moat is "Ledatic holds the briefs; the world can
   // prove they existed at a given moment under a given model."
   // Allowed shapes (file regex below enforces structurally):
   //   /dda/index.json                                          (top-level rollup)
