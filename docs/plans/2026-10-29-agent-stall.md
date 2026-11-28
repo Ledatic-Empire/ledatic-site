@@ -275,3 +275,23 @@ Reading: unless the 11-28 pull differs, the rule above applies as written: the s
 nothing more is built for agents, and the claim that agents want attested datasets was measured at this
 price for thirty days and did not hold. That is a result about this product at this price, not about the
 market (memory `x402-research-2026-11-16`).
+
+## Step 7, the final pull, 2026-11-28 16:46Z
+
+The same two ledgers (`x402sales:log`, `stripesales:log`), read through `~/.fleet/scripts/stall_watch.py`.
+
+| Count | Value | Note |
+|---|---|---|
+| x402 settles | 6 | the four of 2026-10-29, our own draw pack of 2026-11-27, and one more |
+| x402 settles by the estate's payer `0x7874DD28...eE49` | 5 | |
+| x402 settles by another address | **1** | the look-inside, 1.00 USDC, 2026-11-28 03:17:49Z, payer `0xA1d1C0cf717402ff3651aA4873CcF96410B01978`, transaction `0x380ccc1ff270eed9ffcc27eb9ec8036c47344df26ffa5dc4a2447709cf57c9c5` |
+| Stripe sales in the stall's lane | 0 | four ledger entries, none new since the early reading |
+
+The one other settle, checked on Base (`eth_getTransactionReceipt` at mainnet.base.org): status 1, block
+63,227,468, a USDC transfer of 1,000,000 units from that address to the stall's pay-to. The address has sent
+no transaction of its own and holds no code, which is what a wallet that pays by signed authorization looks
+like. It appears nowhere in `~/.ledatic/stall`, `~/.fleet/scripts` or this repo's docs.
+
+**Verdict: open on one question.** If that address is the owner's, the count of purchases by something not
+us is 0 and the early reading stands. If it is not, it is 1: the first sale to a stranger, on the last day
+of the window, of the product the x402 indexes had been probing all month.
