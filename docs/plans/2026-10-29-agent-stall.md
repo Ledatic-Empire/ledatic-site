@@ -297,3 +297,24 @@ sale to a stranger, on the last day of the window, of the product the x402 index
 month. The buyer's wallet held 66.36 USDC when read on 2026-11-29 04:53Z: a funded spending wallet, not
 a one-dollar test. Who or what it is, is not known. One sale is a fact, not a rate: the stall stays up and
 the draw pack's own table is due 2026-12-27.
+
+## Who the first buyer is, read from the chain, 2026-11-29
+
+The payer's USDC transfers on Base from 21 days before the sale to 1.7 days after (`eth_getLogs` on the USDC
+contract at base-rpc.publicnode.com, 50,000 blocks a call, the filter checked first against the known sale).
+
+| Count | Value |
+|---|---|
+| payments out | 2,740, to 2,535 different addresses |
+| total paid | 65.11 USDC |
+| payments a day | 77 to 217, every day but one |
+| usual amount | 0.01 (701 times), 0.001 (619), 0.005 (336); the middle payment is one cent |
+| payments of 1.00, its largest | 15, ours among them |
+| payments to us | 1 |
+| received | 22 small transfers, 0.74 USDC in all |
+
+Reading: a machine working through the x402 market's listings and buying once from nearly every seller,
+a hundred or more a day. It is a buyer that is not us, and it paid the full price, but it did not choose
+the look-inside over other things: it buys from everyone, once. It is evidence the stall is listed and
+that its pay path works for a stranger's client. It is not evidence anyone wants the dataset. A second
+payment from the same address, or a first from an address that does not buy from everyone, would be.
