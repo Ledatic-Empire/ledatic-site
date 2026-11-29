@@ -292,6 +292,8 @@ The one other settle, checked on Base (`eth_getTransactionReceipt` at mainnet.ba
 no transaction of its own and holds no code, which is what a wallet that pays by signed authorization looks
 like. It appears nowhere in `~/.ledatic/stall`, `~/.fleet/scripts` or this repo's docs.
 
-**Verdict: open on one question.** If that address is the owner's, the count of purchases by something not
-us is 0 and the early reading stands. If it is not, it is 1: the first sale to a stranger, on the last day
-of the window, of the product the x402 indexes had been probing all month.
+**Verdict (the owner, 2026-11-28: "that is not ours"): purchases by something that is not us: 1.** The first
+sale to a stranger, on the last day of the window, of the product the x402 indexes had been probing all
+month. The buyer's wallet held 66.36 USDC when read on 2026-11-29 04:53Z: a funded spending wallet, not
+a one-dollar test. Who or what it is, is not known. One sale is a fact, not a rate: the stall stays up and
+the draw pack's own table is due 2026-12-27.
