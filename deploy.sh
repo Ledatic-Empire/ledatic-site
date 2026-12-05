@@ -112,6 +112,12 @@ verifier_gate() {
     echo "deploy: VERIFIER GATE FAILED: attest/fleet0.pub.pem is not the witness key at $pub" >&2
     exit 3
   fi
+  # The witness's post-quantum key (ML-DSA-87, since 2026-12-05) is held to the same rule.
+  local pq_pub="$HOME/.ledatic/witness/fleet0.mldsa.pub.pem"
+  if [ -f "$pq_pub" ] && [ -f attest/fleet0.mldsa.pub.pem ] && ! cmp -s "$pq_pub" attest/fleet0.mldsa.pub.pem; then
+    echo "deploy: VERIFIER GATE FAILED: attest/fleet0.mldsa.pub.pem is not the witness key at $pq_pub" >&2
+    exit 3
+  fi
   echo "deploy: verifier gate ok: attest/verify.sh is $ref's (${want:0:12})"
 }
 
@@ -797,7 +803,7 @@ deploy_all() {
   # verify.sh was a hand push from June that outlived a September fix on
   # master. verifier_gate has already proven these are master's and the
   # witness's; the byte-diff below proves the edge serves them.
-  for f in attest/verify.sh attest/fleet0.pub.pem; do
+  for f in attest/verify.sh attest/fleet0.pub.pem attest/fleet0.mldsa.pub.pem; do
     [ -f "$f" ] || continue
     stage_raw "$f"
     upload "$STAGE_DIR/$f" "$f"
