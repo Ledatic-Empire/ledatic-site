@@ -273,6 +273,27 @@ let requirements;
   const j = await r.json();
   check("/x402/key publishes a 32-byte Ed25519 public key", r.status === 200 && /^[0-9a-f]{64}$/.test(j.public_key_hex || ""));
 }
+// 11. discovery file: what /.well-known/x402 publishes is what each route asks, in every mode
+for (const mode of ["off", "sepolia", "mainnet"]) {
+  const e = env(mode, kvStub());
+  const r = await get(e, "https://ledatic.org/.well-known/x402");
+  const j = await r.json();
+  const listed = new Map((j.resources || []).map((x) => [x.url, x]));
+  const slugs = ["rail-verified-pairs-v2", "attested-text-corpus-v2", "rail-verified-pairs-v2-look-inside", "bound-draws-100"];
+  const bad = [];
+  for (const slug of slugs) {
+    const u = `https://ledatic.org/x402/${slug}`;
+    const live = await get(e, u);
+    const entry = listed.get(u);
+    if ((live.status === 402) !== !!entry) { bad.push(`${slug}: route ${live.status}, listed ${!!entry}`); continue; }
+    if (!entry) continue;
+    const want = (await live.json()).accepts[0], got = entry.accepts[0];
+    for (const k of ["scheme", "network", "asset", "amount", "payTo"]) if (want[k] !== got[k]) bad.push(`${slug}: ${k} ${got[k]} vs live ${want[k]}`);
+  }
+  const expect = { off: 0, sepolia: 3, mainnet: 3 }[mode];
+  check(`discovery file in ${mode} mode lists ${expect} resources, each with the terms of its live 402`,
+    r.status === 200 && listed.size === expect && bad.length === 0 && Array.isArray(j.ownershipProofs), `${listed.size} listed; ${bad.join("; ")}`);
+}
 const okCount = results.filter(([, ok]) => ok).length;
 console.log(`x402 harness: ${okCount}/${results.length}`);
 process.exit(okCount === results.length ? 0 : 1);
