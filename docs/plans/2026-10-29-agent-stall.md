@@ -226,7 +226,7 @@ stays listed only while something buys the look-inside about monthly (our own ca
 Coinstancy (a co-founder, by a bulk-mail campaign to hello@, three mails since 11-03) offered a free
 listing in its "Agentic Banking" catalog launching 2026-11-16, paid placements behind a Drive link (not
 opened), and a joint post. The owner's decision: the free listing for the pairs corpus and its look-inside,
-no paid tier, no repost. The reply (private-repo `drafts/2026-11-06-coinstancy-reply.md`, `check_draft`
+no paid tier, no repost. The reply (a private draft, `check_draft`
 0 findings; the same check fails a planted 52,245) gives only public text, `og.png` as the logo, and
 `https://ledatic.org/data?ref=coinstancy` as the human link so RUM and the attention watch can tell the
 channel apart. A web search found no footprint for Coinstancy; expect probes, not buyers.

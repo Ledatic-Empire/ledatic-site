@@ -751,7 +751,7 @@ async function mintDownloadToken(env, pack, ref) {
 // delivers the paid file). The nonce of every authorization is kept 7 days so a
 // replayed header answers 409 before the facilitator is asked. Plan:
 // docs/plans/2026-10-29-agent-stall.md; local gate: node tests/x402_harness.mjs.
-const X402_PAY_TO = "0x64b9ee0EC9bE1dcC7d39Afa37AA75CCACd32eFD7";   // key: ~/.ledatic/stall/base_wallet.json
+const X402_PAY_TO = "0x64b9ee0EC9bE1dcC7d39Afa37AA75CCACd32eFD7";
 const X402_NETWORKS = {
   mainnet: { id: "eip155:8453", usdc: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", eip712: { name: "USD Coin", version: "2" },
              facilitator: "https://api.cdp.coinbase.com/platform/v2/x402",

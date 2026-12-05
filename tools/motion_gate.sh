@@ -3,7 +3,7 @@
 #
 # The gate needs Playwright, which lives in this repo's own venv (gitignored):
 #   python3 -m venv .venv && .venv/bin/pip install playwright
-# (the browsers are shared from the Playwright cache; the other-project venv installed them).
+# (the browsers are shared from the Playwright cache; another venv installed them).
 #
 #   tools/motion_gate.sh            # quick: the local tree, home at 1440, with the live beacon passed through
 #   tools/motion_gate.sh --full     # every page, both widths, all four modes, throttled R6/R8 (about 5 min)
