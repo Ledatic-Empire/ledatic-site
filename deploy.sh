@@ -644,8 +644,16 @@ verify_manifest_bytes() {
     if [ "$got" != "$sha" ]; then
       echo "byte-diff MISMATCH $key (got ${got:0:12}, manifest ${sha:0:12}) — re-uploading once" >&2
       upload "$STAGE_DIR/$key" "$key" || true
-      sleep 3
-      got=$(served_sha "$(key_to_url "$key")?cb=$((cb + 1))" "$key") || got="fetch-failed"
+      # A KV write can take up to 60 s to reach the edge. One look after 3 s failed deploys
+      # #165 and #167 on bytes that were simply the previous deploy's (2026-12-04, 12-05):
+      # the site matched minutes later. Poll for up to BYTE_DIFF_WAIT seconds before failing.
+      local waited=0 step=0
+      while :; do
+        sleep 3; waited=$((waited + 3)); step=$((step + 1))
+        got=$(served_sha "$(key_to_url "$key")?cb=$((cb + step))" "$key") || got="fetch-failed"
+        [ "$got" = "$sha" ] && { echo "byte-diff settled $key after ${waited}s"; break; }
+        [ "$waited" -ge "${BYTE_DIFF_WAIT:-75}" ] && break
+      done
       if [ "$got" != "$sha" ]; then
         echo "byte-diff FAIL $key — served bytes still do not match the signed manifest" >&2
         fails=$((fails + 1))
