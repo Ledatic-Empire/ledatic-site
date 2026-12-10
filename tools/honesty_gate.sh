@@ -121,11 +121,18 @@ PYEOF
 # year's number is exactly the lie this gate exists to catch. The trailing
 # guard ([^%0-9]|$) skips SVG/CSS percentages like width="140%".
 P_VERSION="${REG_VERSION}"
-# A decimal fraction is never a test count: the leading guard skips 0.240
-# (a colour stop on entropy.html blocked the deploy the day the suite hit 240).
-# A comma-grouped thousand is never a test count either: "393,264 bytes" on plasma.html
-# blocked the 2026-11-07 deploy the week the suite hit 264.
-P_TESTS="(^|[^.,0-9])\b(${REG_TESTS}|141|140)\b([^%0-9]|$)"
+# A test count is a count only where the page says so: beside a test word, as
+# N/N, or alone in an element (a stat tile). Until 2026-12-10 the rule banned
+# the bare number anywhere, so a page blocked the deploy whenever the suite
+# reached a number it already used: a colour stop 0.240, "393,264 bytes", and
+# on 2026-12-07 to 12-09 two map coordinates (y="366.0") on ecorse-creek.html.
+# Measured that day: the bare rule would have blocked at 65 of the counts from
+# 369 to 800, this one at none (tests/honesty_gate_test_count_test.sh).
+# The guards stay: a decimal fraction, a comma-grouped thousand and a
+# percentage are never a test count.
+T_N="(${REG_TESTS}|141|140)"
+T_WORD="([Tt]ests?|[Ss]uite|[Pp]ass(ing|ed|es)?|[Cc]hecks?|[Gg]reen)"
+P_TESTS="(>[[:space:]]*${T_N}[[:space:]]*<|(^|[^.,0-9])\b${T_N}/${T_N}\b|(^|[^.,0-9])\b${T_N}\b[^0-9A-Za-z%]{0,4}${T_WORD}|${T_WORD}[^0-9]{0,16}\b${T_N}\b([^%0-9]|$))"
 P_BYTES="\b(${REG_BYTES})\b"
 P_MB="\b1\.[0-9] ?MB\b"
 P_MODULES="(>[[:space:]]*${REG_MODULES}[[:space:]]*<|\b${REG_MODULES}\b[^0-9A-Za-z]{0,4}[Ss]tdlib|\b${REG_MODULES}\b[^0-9A-Za-z]{0,4}[Mm]odule|[Ss]tdlib[^0-9]{0,16}\b${REG_MODULES}\b|[Mm]odule[s]?[^0-9]{0,16}\b${REG_MODULES}\b)"
@@ -133,7 +140,7 @@ P_TAGS="(>[[:space:]]*${REG_TAGS}[[:space:]]*<|\b${REG_TAGS} ?tag(s|ged)?\b|tag(
 P_CADENCE="(~ ?2 ?s\b|every two seconds|every ~?2 ?seconds|2 ?s cadence)"
 
 # Self-check: the test-count pattern must still see a count and must not see
-# a decimal. Exit 2 (broken gate) rather than scan with a pattern that lies.
+# a decimal, a coordinate or a bare number. Exit 2 (broken gate) rather than scan with a pattern that lies.
 tests_selfcheck() { # $1 = 0 (must match) or 1 (must not), $2 = sample line
   local got=1
   printf '%s\n' "$2" | grep -qE "$P_TESTS" && got=0
@@ -144,6 +151,10 @@ tests_selfcheck 0 "all ${REG_TESTS} tests pass"
 tests_selfcheck 1 "const c = [[0.018, 0.${REG_TESTS}, 1.${REG_TESTS}]];"
 tests_selfcheck 1 "The frame you see is the first 393,${REG_TESTS} bytes"
 tests_selfcheck 0 "tests pass, ${REG_TESTS} of them"
+tests_selfcheck 0 "<div class=\"value\">${REG_TESTS}</div>"
+tests_selfcheck 1 "<text x=\"${REG_TESTS}\" y=\"${REG_TESTS}.0\">house</text>"
+tests_selfcheck 1 "<path d=\"M10.0,${REG_TESTS}.0 L${REG_TESTS}.1,610.2 Z\"/>"
+tests_selfcheck 1 "answers HTTP ${REG_TESTS}, and the status is ${REG_TESTS}"
 
 R1_PATTERNS=("$P_VERSION" "$P_TESTS" "$P_BYTES" "$P_MB" "$P_MODULES" "$P_TAGS" "$P_CADENCE")
 
