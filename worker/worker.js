@@ -905,6 +905,38 @@ function x402BazaarExtension(slug, prod) {
     },
   };
 }
+// The payment terms of one product in one mode, or null when the route would not
+// answer 402 for it. handleX402 builds its challenge from this and so does the
+// discovery file at /.well-known/x402, so the published price cannot drift from
+// the live one.
+function x402Requirements(mode, prod) {
+  const net = X402_NETWORKS[mode];
+  if (!net) return null;
+  const meta = prod.draws ? { online: true } : DATA_DELIVERABLES[prod.pack];
+  if (mode === "mainnet" && !meta.online) return null;
+  if (mode === "sepolia" && !prod.sample && !prod.draws) return null;
+  return {
+    scheme: "exact", network: net.id, amount: String(prod.usd * 1000000), asset: net.usdc, payTo: X402_PAY_TO,
+    maxTimeoutSeconds: X402_TIMEOUT, extra: net.eip712,   // the token's EIP-712 domain, read from name() and version() on chain
+  };
+}
+// GET /.well-known/x402: the discovery file crawlers read (x402scan's shape, also
+// read by SealKeeper, which listed the stall on its own; 2026-12-05). One entry per
+// product that answers 402 now, each with the terms of its live challenge.
+// ownershipProofs is empty: a proof is an EIP-191 signature of "https://ledatic.org"
+// by the pay-to wallet's key, and signing with that key is the owner's call.
+function handleX402Discovery(env) {
+  const mode = (env.X402_MODE || "off").trim();
+  const resources = [];
+  for (const [slug, prod] of Object.entries(X402_PRODUCTS)) {
+    const r = x402Requirements(mode, prod);
+    if (!r) continue;
+    resources.push({ url: `https://ledatic.org/x402/${slug}`, method: "GET", description: prod.description,
+      accepts: [{ scheme: r.scheme, network: r.network, asset: r.asset, amount: r.amount, payTo: r.payTo }] });
+  }
+  return jsonResponse({ version: 1, resources, ownershipProofs: [],
+    instructions: "x402 v2. GET a resource url for its PAYMENT-REQUIRED challenge; receipts verify offline against https://ledatic.org/x402/key. Catalog: https://ledatic.org/data/catalog.json" }, 200);
+}
 async function handleX402(request, env, url, pathname) {
   const mode = (env.X402_MODE || "off").trim();
   if (pathname === "/x402/key") {
@@ -928,10 +960,7 @@ async function handleX402(request, env, url, pathname) {
     return jsonResponse({ error: "no testnet sample for this product" }, 503);
   }
   const net = X402_NETWORKS[mode];
-  const requirements = {
-    scheme: "exact", network: net.id, amount: String(prod.usd * 1000000), asset: net.usdc, payTo: X402_PAY_TO,
-    maxTimeoutSeconds: X402_TIMEOUT, extra: net.eip712,   // the token's EIP-712 domain, read from name() and version() on chain
-  };
+  const requirements = x402Requirements(mode, prod);
   const resource = {
     url: `https://ledatic.org/x402/${slug}`,
     description: prod.description + (mode === "sepolia" ? " (TESTNET: pays test USDC, receives the free sample plus a signed receipt)" : ""),
@@ -1682,6 +1711,7 @@ async function handleSite(request, env, url) {
   // grant), unguessable, time-limited, and download-capped — a worker-native
   // stand-in for an S3 presigned URL that needs no S3 credentials. Streams
   // the object straight from R2; the bucket is never public.
+  if (pathname === "/.well-known/x402" && method === "GET") return handleX402Discovery(env);
   if (pathname.startsWith("/x402/") && method === "GET") {
     return handleX402(request, env, url, pathname);
   }
